@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: clixx-product-api
+  namespace: clixx-commerce
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: clixx-product-api
+
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+      protocol: TCP

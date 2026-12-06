@@ -12,6 +12,22 @@ def test_liveness():
     assert response.status_code == 200
     assert response.json() == {"status": "alive"}
 
+def test_readiness():
+    response = client.get("/health/ready")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready"}
+
+def test_readiness_failure(monkeypatch):
+    monkeypatch.setenv("SIMULATE_NOT_READY", "true")
+
+    response = client.get("/health/ready")
+
+    assert response.status_code == 503
+    assert response.json() == {
+        "detail": "Application is not ready"
+    }
+
 
 def test_list_products():
     response = client.get("/products")

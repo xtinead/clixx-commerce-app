@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clixx-product-api-readiness-test
+  namespace: clixx-commerce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: clixx-product-api-readiness-test
+  template:
+    metadata:
+      labels:
+        app: clixx-product-api-readiness-test
+    spec:
+      containers:
+        - name: product-api
+          image: clixx-product-api:readiness-test-v2
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          env:
+            - name: SIMULATE_NOT_READY
+              value: "true"
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: clixx-product-api-readiness-test
+  namespace: clixx-commerce
+spec:
+  selector:
+    app: clixx-product-api-readiness-test
+  ports:
+    - port: 8000
+      targetPort: 8000

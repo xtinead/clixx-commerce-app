@@ -18,3 +18,5 @@ coverage/
 
 # Local Trivy investigation output
 trivy-secure-details.json
+
+clixx-product-api-before-rollout.yaml

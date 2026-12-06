@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+import os
 
 app = FastAPI(
     title="Clixx Commerce Product API",
@@ -24,6 +25,16 @@ products = [
 @app.get("/health/live")
 def liveness():
     return {"status": "alive"}
+
+@app.get("/health/ready")
+def readiness():
+    if os.getenv("SIMULATE_NOT_READY", "false").lower() == "true":
+        raise HTTPException(
+            status_code=503,
+            detail="Application is not ready"
+        )
+
+    return {"status": "ready"}
 
 
 @app.get("/products", response_model=list[Product])
