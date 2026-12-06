@@ -22,10 +22,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.13"
 
@@ -47,7 +47,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Build Docker image
         run: |
@@ -95,6 +95,13 @@ jobs:
             sleep 2
           done
 
+          echo "Verifying application readiness"
+
+          curl --fail --silent --show-error \
+            http://127.0.0.1:8003/health/ready
+
+          echo "Verifying product catalog endpoint"
+
           curl --fail --silent --show-error \
             http://127.0.0.1:8003/products
 
@@ -112,7 +119,7 @@ jobs:
           exit-code: '0'
 
       - name: Upload image SBOM
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: trivy-sbom
           path: trivy-sbom.json
@@ -130,7 +137,7 @@ jobs:
           exit-code: '0'
 
       - name: Upload investigation report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: trivy-investigation
           path: trivy-investigation.json
